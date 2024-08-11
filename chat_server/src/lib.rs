@@ -1,11 +1,14 @@
 mod config;
 mod handlers;
+mod models;
+mod error;
 
 use std::{ops::Deref, sync::Arc};
 
 use axum::{routing::{get, patch, post}, Router};
 use handlers::*;
-
+pub use error::{AppError, ErrorOutput};
+pub use models::User;
 pub use config::AppConfig;
 
 #[derive(Debug, Clone)]
