@@ -21,7 +21,6 @@ pub(crate) struct AppState {
     inner: Arc<AppStateInner>,
 }
 
-#[derive(Debug)]
 pub(crate) struct AppStateInner {
     pub(crate) config: AppConfig,
     pub(crate) dk: DecodingKey,
@@ -33,7 +32,7 @@ pub(crate) struct AppStateInner {
 impl AppState {
     pub async fn try_new(config: AppConfig) -> Result<Self, AppError> {
         let dk = DecodingKey::load(&config.auth.pk).context("load pk failed")?;
-        let sk = EncodingKey::load(&config.auth.sk).context("load sk failed")?;
+        let ek = EncodingKey::load(&config.auth.sk).context("load sk failed")?;
         let pool = PgPool::connect(&config.server.db_url)
             .await
             .context("connect to db failed")?;
@@ -79,10 +78,11 @@ pub async fn get_router(config: AppConfig) -> Result<Router, AppError> {
         )
         .route("/chat/:id/messages", get(list_message_handler));
 
-    Router::new()
+    let app = Router::new()
         .route("/", get(index_handler))
         .nest("/api", api)
-        .with_state(state)
+        .with_state(state);
+    Ok(app)
 }
 
 #[cfg(test)]
