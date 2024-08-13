@@ -8,7 +8,6 @@ use sqlx::FromRow;
 #[derive(Debug, Clone, FromRow, Serialize, Deserialize, PartialEq)]
 pub struct User {
     pub id: i64,
-    pub ws_id: i64,
     pub fullname: String,
     pub email: String,
     #[sqlx(default)]
