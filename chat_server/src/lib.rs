@@ -21,6 +21,7 @@ pub(crate) struct AppState {
     inner: Arc<AppStateInner>,
 }
 
+#[allow(dead_code)]
 pub(crate) struct AppStateInner {
     pub(crate) config: AppConfig,
     pub(crate) dk: DecodingKey,
