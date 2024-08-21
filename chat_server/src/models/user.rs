@@ -12,6 +12,7 @@ use crate::{User, AppError};
 pub struct CreateUser {
     pub fullname: String,
     pub email: String,
+    pub workspace: String,
     pub password: String,
 }
 
@@ -25,7 +26,7 @@ impl User {
     /// Find a user by email
     pub async fn find_by_email(email: &str, pool: &PgPool) -> Result<Option<Self>, AppError> {
         let user = sqlx::query_as(
-            "SELECT id, fullname, email, created_at FROM users where email = $1",
+            "SELECT id, ws_id, fullname, email, created_at FROM users where email = $1",
         )
         .bind(email)
         .fetch_optional(pool)
@@ -111,6 +112,7 @@ impl User {
     pub fn new(id: i64, fullname: &str, email: &str) -> Self {
         Self {
             id,
+            ws_id: 0,
             fullname: fullname.to_string(),
             email: email.to_string(),
             password_hash: None,
@@ -121,9 +123,10 @@ impl User {
 
 #[cfg(test)]
 impl CreateUser {
-    pub fn new(fullname: &str, email: &str, password: &str) -> Self {
+    pub fn new(ws: &str, fullname: &str, email: &str, password: &str) -> Self {
         Self {
             fullname: fullname.to_string(),
+            workspace: ws.to_string(),
             email: email.to_string(),
             password: password.to_string(),
         }
@@ -164,7 +167,7 @@ mod tests {
         );
         let pool = tdb.get_pool().await;
 
-        let input = CreateUser::new("Tyr Chen", "tchen@acme.org", "hunter42");
+        let input = CreateUser::new("none", "Tyr Chen", "tchen@acme.org", "hunter42");
         User::create(&input, &pool).await?;
         let ret = User::create(&input, &pool).await;
         match ret {
@@ -184,7 +187,7 @@ mod tests {
         );
         let pool = tdb.get_pool().await;
 
-        let input = CreateUser::new("Tyr Chen", "tchen@acme.org", "hunter42");
+        let input = CreateUser::new("none", "Tyr Chen", "tchen@acme.org", "hunter42");
         let user = User::create(&input, &pool).await?;
         assert_eq!(user.email, input.email);
         assert_eq!(user.fullname, input.fullname);
