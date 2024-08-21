@@ -1,4 +1,4 @@
-use axum::{extract::{FromRequestParts, Request, State}, http::StatusCode, response::{IntoResponse, Response}};
+use axum::{extract::{FromRequestParts, Request, State}, http::StatusCode, middleware::Next, response::{IntoResponse, Response}};
 use axum_extra::{headers::{authorization::Bearer, Authorization}, TypedHeader};
 use tracing::warn;
 
@@ -31,6 +31,8 @@ pub async fn verify_token(State(state): State<AppState>, req: Request, next: Nex
                 return (StatusCode::UNAUTHORIZED, msg).into_response();
             }
         };
+
+        next.run(req).await
 }
 
 #[cfg(test)]
@@ -39,7 +41,7 @@ mod tests {
     use crate::{AppConfig, User};
     use super::*;
     use anyhow::Result;
-    use axum::{body::Body, http::Request, middleware::from_fn_with_state, routing::get, Router};
+    use axum::{body::Body, middleware::from_fn_with_state, routing::get, Router};
     use tower::ServiceExt;
     
 

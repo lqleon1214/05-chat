@@ -1,8 +1,8 @@
-use axum::middleware::from_fn;
+use axum::{middleware::from_fn, Router};
 use request_id::set_request_id;
 use server_time::ServerTimeLayer;
-use tower::{Layer, ServiceBuilder};
-use tower_http::{compression::CompressionLayer, trace::{DefaultMakeSpan, TraceLayer}};
+use tower::ServiceBuilder;
+use tower_http::{compression::CompressionLayer, trace::{DefaultMakeSpan, DefaultOnRequest, DefaultOnResponse, TraceLayer}, LatencyUnit};
 
 mod request_id;
 mod server_time;
@@ -12,6 +12,7 @@ const REQUEST_ID_HEADER: &str = "x-request-id";
 const SERVER_TIME_HEADER: &str = "x-server-time";
 
 pub use auth::verify_token;
+use tracing::Level;
 
 pub fn set_layer(app: Router) -> Router {
     app.layer(
