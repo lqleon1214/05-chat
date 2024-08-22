@@ -9,7 +9,7 @@ use core::fmt;
 use std::{ops::Deref, sync::Arc};
 
 use anyhow::Context;
-use axum::{middleware::from_fn_with_state, routing::{get, patch, post}, Router};
+use axum::{middleware::from_fn_with_state, routing::{get, post}, Router};
 use handlers::*;
 pub use error::{AppError, ErrorOutput};
 use middlewares::{verify_token, set_layer};
@@ -71,10 +71,11 @@ pub async fn get_router(config: AppConfig) -> Result<Router, AppError> {
 
     let api = Router::new()
         .route("/users", get(list_chat_users_handler))
-        .route("/chat", get(list_chat_handler).post(create_chat_handler))
+        .route("/chats", get(list_chat_handler).post(create_chat_handler))
         .route(
             "/chat/:id",
-            patch(update_chat_handler)
+            get(get_chat_handler)
+            .patch(update_chat_handler)
                 .delete(delete_chat_handler)
                 .post(send_message_handler),
         )
