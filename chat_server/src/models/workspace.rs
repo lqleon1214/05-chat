@@ -86,11 +86,9 @@ impl Workspace {
 #[cfg(test)]
 mod tests {
 
-    use std::path::Path;
     use crate::{models::CreateUser, User, test_util::get_test_pool};
     use super::*;
     use anyhow::{Ok, Result};
-    use sqlx_db_tester::TestPg;
 
     #[tokio::test]
     async fn workspace_should_create_and_set_owner() -> Result<()> {

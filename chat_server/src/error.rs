@@ -1,6 +1,5 @@
 use axum::{http::StatusCode, response::{IntoResponse, Response}, Json};
 use serde::{Deserialize, Serialize};
-use sqlx::error;
 use thiserror::Error;
 
 

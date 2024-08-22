@@ -100,7 +100,6 @@ mod test_util {
         pub async fn new_for_test(
             config: AppConfig,
         ) -> Result<(sqlx_db_tester::TestPg, Self), AppError> {
-            use sqlx_db_tester::TestPg;
             let dk = DecodingKey::load(&config.auth.pk).context("load pk failed")?;
             let ek = EncodingKey::load(&config.auth.sk).context("load sk failed")?;
             let post = config.server.db_url.rfind('/').expect("invalid_db_url");
@@ -127,7 +126,7 @@ mod test_util {
         let pool = tdb.get_pool().await;
 
         // run prepares sql to insert test data
-        let sql = include_str!("../fixture/test.sql").split(";");
+        let sql = include_str!("../fixtures/test.sql").split(';');
         let mut ts = pool.begin().await.expect("begin transaction failed");
         for s in sql {
             if s.trim().is_empty() {
