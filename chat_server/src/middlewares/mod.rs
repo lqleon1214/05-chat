@@ -7,11 +7,13 @@ use tower_http::{compression::CompressionLayer, trace::{DefaultMakeSpan, Default
 mod request_id;
 mod server_time;
 mod auth;
+mod chat;
 
 const REQUEST_ID_HEADER: &str = "x-request-id";
 const SERVER_TIME_HEADER: &str = "x-server-time";
 
 pub use auth::verify_token;
+pub use chat::verify_chat;
 use tracing::Level;
 
 pub fn set_layer(app: Router) -> Router {

@@ -12,7 +12,7 @@ use anyhow::Context;
 use axum::{middleware::from_fn_with_state, routing::{get, post}, Router};
 use handlers::*;
 pub use error::{AppError, ErrorOutput};
-use middlewares::{verify_token, set_layer};
+use middlewares::{set_layer, verify_chat, verify_token};
 pub use models::User;
 pub use config::AppConfig;
 use sqlx::PgPool;
@@ -69,17 +69,18 @@ impl fmt::Debug for AppStateInner {
 pub async fn get_router(config: AppConfig) -> Result<Router, AppError> {
     let state = AppState::try_new(config).await?;
 
+    let chat = Router::new()
+        .route("/:id", get(get_chat_handler)
+        .patch(update_chat_handler)
+            .delete(delete_chat_handler)
+            .post(send_message_handler))
+            .route("/:id/messages", get(list_message_handler))
+            .layer(from_fn_with_state(state.clone(), verify_chat))
+            .route("/", get(list_chat_handler).post(create_chat_handler));
+
     let api = Router::new()
         .route("/users", get(list_chat_users_handler))
-        .route("/chats", get(list_chat_handler).post(create_chat_handler))
-        .route(
-            "/chat/:id",
-            get(get_chat_handler)
-            .patch(update_chat_handler)
-                .delete(delete_chat_handler)
-                .post(send_message_handler),
-        )
-        .route("/chat/:id/messages", get(list_message_handler))
+        .route("/chats", chat)
         .route("/upload", post(upload_handler))
         .route("/files/:ws_id/*path", get(file_handler))
         .layer(from_fn_with_state(state.clone(), verify_token))
