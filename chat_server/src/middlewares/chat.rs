@@ -1,7 +1,7 @@
 use axum::{extract::{FromRequestParts, Path, Request, State}, middleware::Next, response::{IntoResponse, Response}};
 
-use crate::{AppError, AppState, User};
-
+use crate::{AppError, AppState};
+use chat_core::User;
 
 
 pub async fn verify_chat(State(state): State<AppState>, req: Request, next: Next) -> Response {
@@ -12,7 +12,7 @@ pub async fn verify_chat(State(state): State<AppState>, req: Request, next: Next
 
     let user = parts.extensions.get::<User>().unwrap();
     if !state
-        .is_chat_member(chat_id, user_id as _)
+        .is_chat_member(chat_id, user.id as _)
         .await
         .unwrap_or_default() 
     {
@@ -29,8 +29,8 @@ pub async fn verify_chat(State(state): State<AppState>, req: Request, next: Next
 
 #[cfg(test)]
 mod tests {
-    use crate::middlewares::verify_token;
 
+    use chat_core::middlewares::verify_token;
     use super::*;
     use anyhow::Result;
     use axum::{
@@ -52,7 +52,7 @@ mod tests {
         let app = Router::new()
             .route("/chat/:id/messages", get(handler))
             .layer(from_fn_with_state(state.clone(), verify_chat))
-            .layer(from_fn_with_state(state.clone(), verify_token))
+            .layer(from_fn_with_state(state.clone(), verify_token::<AppState>))
             .with_state(state);
 
         // user in chat

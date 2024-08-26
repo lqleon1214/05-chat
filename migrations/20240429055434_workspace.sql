@@ -1,34 +1,38 @@
 -- Add migration script here
--- workspace for users
-CREATE TABLE IF NOT EXISTS workspaces(
-  id bigserial PRIMARY KEY,
-  name varchar(32) NOT NULL UNIQUE,
-  owner_id bigint NOT NULL REFERENCES users(id),
-  created_at timestamptz DEFAULT CURRENT_TIMESTAMP
-);
+-- if chat changed, notify with chat data
+CREATE OR REPLACE FUNCTION add_to_chat()
+  RETURNS TRIGGER
+  AS $$
+BEGIN
+  RAISE NOTICE 'add_to_chat: %', NEW;
+  PERFORM
+    pg_notify('chat_updated', json_build_object('op', TG_OP, 'old', OLD, 'new', NEW)::text);
+  RETURN NEW;
+END;
+$$
+LANGUAGE plpgsql;
 
--- alter users table to add ws_id
-ALTER TABLE users
-  ADD COLUMN ws_id bigint REFERENCES workspaces(id);
+CREATE TRIGGER add_to_chat_trigger
+  AFTER INSERT OR UPDATE OR DELETE ON chats
+  FOR EACH ROW
+  EXECUTE FUNCTION add_to_chat();
 
--- alter chats table to add ws_id
-ALTER TABLE chats
-  ADD COLUMN ws_id bigint REFERENCES workspaces(id);
+-- if new message added, notify with message data
+CREATE OR REPLACE FUNCTION add_to_message()
+  RETURNS TRIGGER
+  AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    RAISE NOTICE 'add_to_message: %', NEW;
+    PERFORM
+      pg_notify('chat_message_created', row_to_json(NEW)::text);
+  END IF;
+  RETURN NEW;
+END;
+$$
+LANGUAGE plpgsql;
 
--- add super user 0 and workspace 0
-BEGIN;
-INSERT INTO users(id, fullname, email, password_hash)
-  VALUES (0, 'super user', 'super@none.org', '');
-INSERT INTO workspaces(id, name, owner_id)
-  VALUES (0, 'none', 0);
-UPDATE
-  users
-SET
-  ws_id = 0
-WHERE
-  id = 0;
-COMMIT;
-
--- alter user table to make ws_id not null
-ALTER TABLE users
-  ALTER COLUMN ws_id SET NOT NULL;
+CREATE TRIGGER add_to_message_trigger
+  AFTER INSERT ON messages
+  FOR EACH ROW
+  EXECUTE FUNCTION add_to_message();

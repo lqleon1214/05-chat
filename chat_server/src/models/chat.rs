@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use crate::{AppError, AppState};
-use super::{Chat, ChatType};
+use chat_core::{Chat, ChatType};
 
 
 

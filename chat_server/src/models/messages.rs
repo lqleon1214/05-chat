@@ -1,10 +1,10 @@
 use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
-
 use crate::{AppError, AppState};
+use super::ChatFile;
+use chat_core::Message;
 
-use super::{ChatFile, Message};
 
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

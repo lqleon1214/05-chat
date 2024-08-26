@@ -2,7 +2,6 @@ mod config;
 mod handlers;
 mod models;
 mod error;
-mod utils;
 mod middlewares;
 
 use core::fmt;
@@ -12,11 +11,10 @@ use anyhow::Context;
 use axum::{middleware::from_fn_with_state, routing::{get, post}, Router};
 use handlers::*;
 pub use error::{AppError, ErrorOutput};
-use middlewares::{set_layer, verify_chat, verify_token};
-pub use models::User;
+use middlewares::verify_chat;
 pub use config::AppConfig;
 use sqlx::PgPool;
-use utils::{DecodingKey, EncodingKey};
+use chat_core::{middlewares::{set_layer, verify_token, TokenVerify}, DecodingKey, EncodingKey, User};
 
 #[derive(Debug, Clone)]
 pub(crate) struct AppState {
@@ -65,25 +63,36 @@ impl fmt::Debug for AppStateInner {
     }
 }
 
+impl TokenVerify for AppState {
+    type Error = AppError;
+
+    fn verify(&self, token: &str) -> Result<User, Self::Error> {
+        Ok(self.dk.verify(token)?)
+    }
+}
+
 
 pub async fn get_router(config: AppConfig) -> Result<Router, AppError> {
     let state = AppState::try_new(config).await?;
 
     let chat = Router::new()
-        .route("/:id", get(get_chat_handler)
-        .patch(update_chat_handler)
-            .delete(delete_chat_handler)
-            .post(send_message_handler))
-            .route("/:id/messages", get(list_message_handler))
-            .layer(from_fn_with_state(state.clone(), verify_chat))
-            .route("/", get(list_chat_handler).post(create_chat_handler));
+        .route(
+            "/:id",
+            get(get_chat_handler)
+                .patch(update_chat_handler)
+                .delete(delete_chat_handler)
+                .post(send_message_handler),
+        )
+        .route("/:id/messages", get(list_message_handler))
+        .layer(from_fn_with_state(state.clone(), verify_chat))
+        .route("/", get(list_chat_handler).post(create_chat_handler));
 
     let api = Router::new()
         .route("/users", get(list_chat_users_handler))
-        .route("/chats", chat)
+        .nest("/chats", chat)
         .route("/upload", post(upload_handler))
         .route("/files/:ws_id/*path", get(file_handler))
-        .layer(from_fn_with_state(state.clone(), verify_token))
+        .layer(from_fn_with_state(state.clone(), verify_token::<AppState>))
         .route("/signin", post(signin_handler))
         .route("/signup", post(signup_handler));
 

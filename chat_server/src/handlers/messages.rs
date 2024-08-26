@@ -2,7 +2,8 @@ use axum::{extract::{Multipart, Path, Query, State}, http::HeaderMap, response::
 use tokio::fs;
 use tracing::{info, warn};
 
-use crate::{models::{ChatFile, CreateMessage, ListMessages}, AppError, AppState, User};
+use crate::{models::{ChatFile, CreateMessage, ListMessages}, AppError, AppState};
+use chat_core::User;
 
 pub(crate) async fn send_message_handler(
     Extension(user): Extension<User>,

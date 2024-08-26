@@ -1,5 +1,6 @@
 use axum::{extract::{Path, State}, http::StatusCode, response::IntoResponse, Extension, Json};
-use crate::{models::CreateChat, AppError, AppState, User};
+use crate::{models::CreateChat, AppError, AppState};
+use chat_core::User;
 
 pub(crate) async fn list_chat_handler(
     Extension(user): Extension<User>,
