@@ -1,4 +1,6 @@
 mod sse;
+mod config;
+mod error;
 
 use axum::{
     response::{Html, IntoResponse},
