@@ -15,6 +15,7 @@ use error::AppError;
 use notif::AppEvent;
 use sse::sse_handler;
 use tokio::sync::broadcast;
+pub use notif::{setup_pg_listener, AppEvent};
 
 pub type UserMap = Arc<DashMap<u64, broadcast::Sender<Arc<AppEvent>>>>;
 
