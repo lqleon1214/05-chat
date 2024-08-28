@@ -1,5 +1,5 @@
 use axum::{extract::State, response::{sse::Event, Sse}, Extension};
-use futures::{stream, Stream};
+use futures::Stream;
 use tokio::sync::broadcast;
 use std::{convert::Infallible, time::Duration};
 use tokio_stream::{wrappers::BroadcastStream, StreamExt};

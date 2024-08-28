@@ -83,12 +83,12 @@ impl Notification {
                 };
                 Ok(Self {
                     user_ids,
-                    event
+                    event: Arc::new(event),
                 })
             },
             "chat_message_created" => {
                 let payload: ChatMessageCreated = serde_json::from_str(payload)?;
-                let user_uds = payload.members.iter().map(|v| *v as u64).collect();
+                let user_ids = payload.members.iter().map(|v| *v as u64).collect();
                 Ok(Self {
                     user_ids,
                     event: Arc::new(AppEvent::NewMessage(payload.message)),
