@@ -1,10 +1,14 @@
-use axum::{extract::{FromRequestParts, Request, State}, http::StatusCode, middleware::Next, response::{IntoResponse, Response}};
+use axum::{extract::{FromRequestParts, Query, Request, State}, http::StatusCode, middleware::Next, response::{IntoResponse, Response}};
 use axum_extra::{headers::{authorization::Bearer, Authorization}, TypedHeader};
+use serde::Deserialize;
 use tracing::warn;
 
 use super::TokenVerify;
 
-
+#[derive(Debug, Deserialize)]
+struct Params {
+    access_token: String,
+}
 
 pub async fn verify_token<T>(State(state): State<T>, req: Request, next: Next) -> Response
 where 
