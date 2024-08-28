@@ -1,4 +1,4 @@
-use axum::{extract::{Multipart, Path, Query, State}, http::HeaderMap, response::IntoResponse, Extension, Json};
+use axum::{extract::{Multipart, Path, Query, State}, http::{HeaderMap, StatusCode}, response::IntoResponse, Extension, Json};
 use tokio::fs;
 use tracing::{info, warn};
 
@@ -13,7 +13,7 @@ pub(crate) async fn send_message_handler(
 ) -> Result<impl IntoResponse, AppError> {
     let msg = state.create_message(input, id, user.id as _).await?;
 
-    Ok(Json(msg))
+    Ok((StatusCode::CREATED, Json(msg)))
 }
 
 pub(crate) async fn list_message_handler(

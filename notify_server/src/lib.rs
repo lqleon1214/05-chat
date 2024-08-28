@@ -9,13 +9,12 @@ use axum::{
     middleware::from_fn_with_state, response::{Html, IntoResponse}, routing::get, Router
 };
 use chat_core::{middlewares::{verify_token, TokenVerify}, DecodingKey};
-use config::AppConfig;
 use dashmap::DashMap;
-use error::AppError;
-use notif::AppEvent;
+pub use error::AppError;
 use sse::sse_handler;
 use tokio::sync::broadcast;
-pub use notif::{setup_pg_listener, AppEvent};
+pub use notif::AppEvent;
+pub use config::AppConfig;
 
 pub type UserMap = Arc<DashMap<u64, broadcast::Sender<Arc<AppEvent>>>>;
 
@@ -54,16 +53,15 @@ impl AppState {
 
 const INDEX_HTML: &str = include_str!("../index.html");
 
-pub fn get_router() -> (Router, AppState) {
-    let config = AppConfig::load().expect("Failed to load config");
+pub async fn get_router(config: AppConfig) -> anyhow::Result<Router> {
     let state = AppState::new(config);
+    notif::setup_pg_listener(state.clone()).await?;
     let app = Router::new()
         .route("/events", get(sse_handler))
         .layer(from_fn_with_state(state.clone(), verify_token::<AppState>))
         .route("/", get(index_handler))
-        .with_state(state.clone());
-    (app, state)
-
+        .with_state(state);
+    Ok(app)
 }
 
 async fn index_handler() -> impl IntoResponse {
